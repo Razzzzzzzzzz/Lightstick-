@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <background>
+        <aapt:attr name="android:drawable">
+            <shape>
+                <gradient android:angle="270" android:startColor="#FFECF4" android:endColor="#FFAACD"/>
+            </shape>
+        </aapt:attr>
+    </background>
+    <foreground android:drawable="@drawable/icon_fg"/>
+</adaptive-icon>
