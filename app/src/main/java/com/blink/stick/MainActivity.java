@@ -205,6 +205,20 @@ public class MainActivity extends Activity {
     int scale(int c, float k) {
         return Color.rgb((int) (Color.red(c) * k), (int) (Color.green(c) * k), (int) (Color.blue(c) * k));
     }
+    float avg;
+    long lastBeat;
+    int beat;
+    // Changes color on each beat, at most about 3 times a second.
+    int music() {
+        float v = Math.min(1, level);
+        long now = SystemClock.uptimeMillis();
+        if (v > 0.3f && v > avg * 1.25f && now - lastBeat > 330) { beat++; lastBeat = now; }
+        avg += (v - avg) * 0.08f;
+        int[] pinks = {0xffff1493, 0xffffffff, 0xffff0050, 0xffb400ff, 0xffff69b4};
+        int c = seq.size() > 1 ? seq.get(beat % seq.size()) : pinks[beat % pinks.length];
+        return scale(c, 0.25f + 0.75f * v * v);
+    }
+
     int frame() {
         double t = (SystemClock.uptimeMillis() - start) / 1000.0 * (0.2 + speed / 40.0);
         ArrayList<Integer> s = seq.size() > 1 ? seq : new ArrayList<>(Arrays.asList(color, Color.WHITE));
@@ -219,7 +233,7 @@ public class MainActivity extends Activity {
             case 5: flicker += (0.3f + rnd.nextFloat() * 0.7f - flicker) * 0.25f;
                     return scale(Color.rgb(255, 110, 10), flicker);
             case 6: return a;
-            case 7: return scale(color, Math.min(1, level * level));
+            case 7: return music();
             case 8: return Color.BLACK;
             default: return color;
         }
