@@ -315,7 +315,7 @@ public class MainActivity extends Activity {
         if (v > 0.3f && v > avg * 1.25f && now - lastBeat > 330) { beat++; lastBeat = now; }
         avg += (v - avg) * 0.08f;
         int c = Color.HSVToColor(new float[]{(beat * 137) % 360, 1, 1});
-        return scale(c, 0.25f + 0.75f * v * v);
+        return c;
     }
 
     float hue;
