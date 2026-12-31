@@ -13,7 +13,7 @@ import java.util.*;
 
 @SuppressWarnings({"MissingPermission", "deprecation"})
 public class MainActivity extends Activity {
-    static final String[] MODES = {"Solid", "Fade", "Breathe", "Strobe", "Rainbow", "Candle", "Sequence", "Music", "Off"};
+    static final String[] MODES = {"Solid", "Fade", "Breathe", "Strobe", "Rainbow", "Candle", "Sequence", "Music", "Off", "Party"};
     final Handler ui = new Handler(Looper.getMainLooper());
     final ArrayList<Integer> seq = new ArrayList<>(), favs = new ArrayList<>();
     final Random rnd = new Random();
@@ -214,9 +214,25 @@ public class MainActivity extends Activity {
         long now = SystemClock.uptimeMillis();
         if (v > 0.3f && v > avg * 1.25f && now - lastBeat > 330) { beat++; lastBeat = now; }
         avg += (v - avg) * 0.08f;
-        int[] pinks = {0xffff1493, 0xffffffff, 0xffff0050, 0xffb400ff, 0xffff69b4};
-        int c = seq.size() > 1 ? seq.get(beat % seq.size()) : pinks[beat % pinks.length];
+        int c = Color.HSVToColor(new float[]{(beat * 137) % 360, 1, 1});
         return scale(c, 0.25f + 0.75f * v * v);
+    }
+
+    float hue;
+    int style;
+    long lastParty;
+    // Random colors with a random fade, pop or glow. At most about 3 changes a second.
+    int party() {
+        long now = SystemClock.uptimeMillis();
+        long step = 900 - speed * 5;
+        if (now - lastParty >= step) {
+            hue = (hue + 90 + rnd.nextInt(180)) % 360;
+            style = rnd.nextInt(3);
+            lastParty = now;
+        }
+        float f = Math.min(1, (now - lastParty) / (float) step);
+        float k = style == 0 ? 1 : style == 1 ? 1 - 0.7f * f : 0.4f + 0.6f * f;
+        return scale(Color.HSVToColor(new float[]{hue, 1, 1}), k);
     }
 
     int frame() {
@@ -235,6 +251,7 @@ public class MainActivity extends Activity {
             case 6: return a;
             case 7: return music();
             case 8: return Color.BLACK;
+            case 9: return party();
             default: return color;
         }
     }
